@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--vert:#0f4c45;--jaune:#f5b51b;--fond:#f7f9f8;--blanc:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Karla,sans-serif;background:var(--fond);color:#16302c}
+h1,h2{font-family:'Abril Fatface',serif;font-weight:400;margin:0 0 12px}
+header{position:sticky;top:0;z-index:2;background:var(--vert);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 5%}
+header b{font:24px 'Abril Fatface',serif}
+.hero{background:var(--jaune);color:var(--vert);padding:56px 5%}
+.hero h1{font-size:clamp(34px,7vw,72px);max-width:14ch}
+main{max-width:1100px;margin:auto;padding:28px 16px}
+button{font:700 15px Karla,sans-serif;background:var(--vert);color:#fff;border:2px solid var(--vert);padding:10px 16px;cursor:pointer}
+button.j{background:var(--jaune);border-color:var(--jaune);color:var(--vert)}
+button.c{background:none;color:var(--vert)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--jaune)}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+.carte{background:var(--blanc);border:2px solid var(--vert);border-radius:40px 40px 4px 4px;padding:14px;text-align:center}
+.carte::before{content:'';display:block;width:16px;height:16px;border:2px solid var(--vert);border-radius:50%;margin:0 auto 10px}
+.photo{aspect-ratio:3/4;background:#dde8e5 center/cover;display:flex;align-items:center;justify-content:center}
+.prix{font:28px 'Abril Fatface',serif;color:var(--vert);margin:6px 0}
+.boite{background:var(--blanc);border-top:6px solid var(--jaune);padding:20px;margin-bottom:20px;max-width:640px}
+input,select{width:100%;padding:11px;margin:5px 0 12px;border:1px solid #9bb5b0;font:15px Karla,sans-serif}
+input[type=radio]{width:auto;margin-right:8px}
+.ligne{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #dde8e5;padding:8px 0;flex-wrap:wrap}
+.rib{background:var(--vert);color:#fff;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+#msg{position:fixed;bottom:16px;left:16px;right:16px;background:var(--jaune);padding:14px;font-weight:700;display:none;z-index:3}
+footer{background:var(--vert);color:#fff;text-align:center;padding:24px}
+.logo{width:42px;height:42px;vertical-align:middle;margin-right:8px}
+.feuille{transform-origin:20px 36px;animation:vent 3s ease-in-out infinite alternate}
+@keyframes vent{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+header{flex-wrap:wrap;gap:8px}
+.hero{position:relative;overflow:hidden}
+.hero h1,.hero p{position:relative;z-index:1;text-shadow:0 0 12px var(--jaune)}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4}
+.hero i{position:absolute;top:-30px;width:18px;height:18px;background:var(--vert);border-radius:100% 0;opacity:.5;animation:chute 9s linear infinite}
+@keyframes chute{to{transform:translate(80px,420px) rotate(360deg)}}
+.bande{overflow:hidden;white-space:nowrap;background:var(--vert);color:var(--jaune);padding:8px;font-weight:700}
+.bande span{display:inline-block;padding-left:100%;animation:defile 18s linear infinite}
+@keyframes defile{to{transform:translateX(-100%)}}
+#wa{position:fixed;right:18px;bottom:80px;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;z-index:4}
+#wa img{width:32px;filter:invert(1)}
+dialog{border:4px solid var(--jaune);padding:24px;max-width:90vw}
+.chemin{display:flex;list-style:none;padding:0;text-align:center;font-size:14px}
+.chemin li{flex:1;border-top:6px solid #cbd8d5;padding-top:8px}
+.chemin li.fait{border-color:var(--vert);font-weight:700}
+.chemin li.ici::before{content:"📦";display:block;font-size:24px;animation:saut .7s ease-in-out infinite alternate}
+@keyframes saut{to{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.bande span{padding:0}}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:6px;flex:none}
+.marque{display:flex;align-items:center;background:none;border:0;padding:0;color:#fff;text-align:left;min-width:0}
+header nav{display:flex;gap:8px}
+header nav button{background:var(--jaune);border-color:var(--jaune);color:var(--vert);border-radius:30px}
+button{border-radius:30px;min-height:44px}
+input,select{font-size:16px;border-radius:12px}
+img{max-width:100%}.boite,.carte{overflow-wrap:anywhere;border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+.recherche{display:flex;align-items:center;background:#fff;border:2px solid var(--vert);border-radius:30px;padding:0 6px 0 14px;margin-bottom:14px;color:var(--vert)}
+#q::-webkit-search-cancel-button{display:none}
+.recherche input{border:0;margin:0;background:none;flex:1;min-width:0}
+.recherche button{background:none;border:0;color:var(--vert);font-size:20px;min-width:44px}
+[hidden]{display:none!important}
+.atouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;text-align:center;font-size:13px;color:var(--vert)}
+.atouts .ic{display:block;margin:0 auto 4px}
+.social a{display:inline-block;margin:0 10px}.social img{width:28px;filter:invert(1)}
+@media(max-width:1024px){
+header{padding:10px 14px}
+header nav{position:fixed;left:0;right:0;bottom:0;gap:0;background:var(--vert);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+header nav button{flex:1;display:flex;flex-direction:column;align-items:center;background:none;border:0;color:var(--jaune);font-size:12px;padding:4px}
+header nav .ic{margin:0 0 2px}
+body{padding-bottom:80px}
+#wa{bottom:90px;width:50px;height:50px}
+#msg{bottom:90px}}
+@media(max-width:600px){
+.hero{padding:28px 16px}.hero h1{font-size:32px}
+main{padding:18px 12px}
+.grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.carte{padding:8px;border-top-left-radius:24px;border-top-right-radius:24px}
+.carte h2{font-size:17px}.prix{font-size:21px}
+.carte button{width:100%;padding:8px 4px}
+.filtres{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.filtres button{flex:none}
+.boite{padding:14px}.boite>button{margin-bottom:6px}
+.chemin{font-size:12px}}
+@media(max-width:340px){.grille{grid-template-columns:1fr}}
+body{background:#fff}
+.hero{background:transparent;min-height:300px}
+#paysage{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(#ffc61a,#ffe680)}
+#paysage svg{position:absolute;left:0;bottom:0;width:100%;height:62%}
+#paysage b,#paysage u,#paysage s,#paysage em{position:absolute;display:block;text-decoration:none}
+#paysage b{top:13%;right:8%;width:90px;height:90px;border-radius:50%;background:#fff6b0;animation:soleil 3s ease-in-out infinite alternate}
+@keyframes soleil{from{box-shadow:0 0 0 8px #fff6b055}to{box-shadow:0 0 0 34px #fff6b022}}
+#paysage u{left:-160px;width:130px;height:38px;border-radius:40px;background:#fffc;animation:nuage 26s linear infinite}
+#paysage u::before{content:'';position:absolute;left:28px;top:-22px;width:58px;height:58px;border-radius:50%;background:inherit}
+@keyframes nuage{to{transform:translateX(calc(100vw + 320px))}}
+#paysage em{top:-30px;width:16px;height:16px;border-radius:100% 0;background:#0f4c45;opacity:.55;animation:tombe 11s linear infinite}
+@keyframes tombe{to{transform:translate(110px,110vh) rotate(540deg)}}
+#cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.cat{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:160px;padding:14px 5px;border:1px solid #ff4d5e55;border-radius:22px;color:#fff;background:radial-gradient(circle at 50% 0,#ff2d4a55,transparent 60%),linear-gradient(160deg,#3a0a14,#12060a);box-shadow:0 8px 18px #3a0a1455;transition:transform .2s}
+.cat:hover,.cat:active{transform:translateY(-3px)}
+.picto{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#ff4457,#c40f2a);box-shadow:0 0 18px #ff2d4a88}
+.picto i{font-style:normal;font-size:30px;line-height:1;filter:brightness(0) invert(1)}
+.cat strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.cat small{font-size:12px;color:#ff8a9a;font-weight:700}
+.atouts{color:#f5b51b;max-width:640px;margin:0 auto 18px}
+@media(min-width:700px){#cats{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.cat{min-height:200px}.cat strong{font-size:18px}}
+#paysage{position:absolute;z-index:0}
+.hero video{z-index:1}
+.hero h1,.hero p{z-index:2}
+.bande{background:#000;color:#fff}
+.cat{border-color:#f5b51b88;background:radial-gradient(circle at 50% 0,#f5b51b44,transparent 60%),linear-gradient(160deg,#0f4c45,#082c28);box-shadow:0 8px 18px #0f4c4540}
+.picto{background:linear-gradient(145deg,#ffd04a,#f5b51b);box-shadow:0 0 18px #f5b51b88}
+.picto i{filter:brightness(0)}
+.cat small{color:#f5b51b}
+.carte{cursor:pointer}
+.fiche{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;margin-top:16px;align-items:start}
+#grand{width:100%;aspect-ratio:3/4;object-fit:contain;background:#eef3f2;border-radius:16px}
+.mini{display:flex;gap:8px;overflow-x:auto}.mini button{padding:2px;border-radius:10px;flex:none}.mini img{width:64px;height:80px;object-fit:cover;display:block}
+.desc{white-space:pre-line}
+textarea{width:100%;padding:11px;font:16px Karla,sans-serif;border:1px solid #9bb5b0;border-radius:12px;margin:5px 0 12px}
+</style>
+</head>
+<body>
+
+<svg hidden><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l3 11h10l3-8H6M9 20h.01M17 20h.01"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 10h5l3 3v3h-8M6 18h.01M17 18h.01"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M10 17a7 7 0 100-14 7 7 0 000 14zM15 15l6 6"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 14a2 2 0 100-4 2 2 0 000 4z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01"/></symbol><symbol id="i-hanger" viewBox="0 0 24 24"><path d="M12 8c3-1 2-5 0-4s-1 2 0 4l9 7v2H3v-2z"/></symbol></svg>
+<header><button class="marque" onclick="accueil()" aria-label="Retour à la boutique"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#0f4c45" stroke="#f5b51b"/><polygon points="3,31 15,10 20,18 25,13 37,31" fill="#f5b51b"/><polygon points="11.6,16 15,10 18.4,15.6 16.5,14.8 15,17 13.5,14.8" fill="#0f4c45"/></svg><b id="nomb">Friperie Rétro</b></button><nav>
+<button onclick="accueil()"><svg class="ic"><use href="#i-home"/></svg>Boutique</button><button onclick="suivi()"><svg class="ic"><use href="#i-truck"/></svg>Suivi</button><button onclick="panier()"><svg class="ic"><use href="#i-cart"/></svg>Panier (<span id="nb">0</span>)</button><button onclick="compte()"><svg class="ic"><use href="#i-user"/></svg>Compte</button></nav></header>
+<div class="bande"><span>Pièces uniques, livraison partout au Maroc, paiement à la livraison ou par virement</span></div>
+<div id="hero" class="hero"><div id="paysage" aria-hidden="true"><b></b><u style="top:17%;animation-delay:-3s"></u><u style="top:30%;animation-delay:-15s"></u><u style="top:9%;animation-delay:-21s"></u><em style="left:5%;animation-delay:-0s"></em><em style="left:20%;animation-delay:-4s"></em><em style="left:36%;animation-delay:-8s"></em><em style="left:52%;animation-delay:-2s"></em><em style="left:68%;animation-delay:-6s"></em><em style="left:82%;animation-delay:-9s"></em><em style="left:93%;animation-delay:-3s"></em><svg viewBox="0 0 1200 600" preserveAspectRatio="none">
+<path fill="#f7b500" d="M0 600V330L220 110 400 300 560 190 760 360 960 140 1200 340V600Z"/>
+<path fill="#fffbe6" d="M160 170L220 110 280 173 245 160 220 190 195 160ZM905 197L960 140 1030 198 990 188 962 215 938 188Z"/>
+<path fill="#eda400" d="M0 600V430L300 250 560 460 820 290 1200 480V600Z"/>
+<path fill="#e09600" d="M0 600V520Q300 420 620 520T1200 500V600Z"/></svg></div><i style="left:55%"></i><i style="left:70%;animation-delay:3s"></i><i style="left:86%;animation-delay:6s"></i><h1>Des pièces uniques qui ont déjà une histoire</h1><p>Vêtements vintage choisis un par un. Paiement à la livraison ou par virement.</p></div>
+<main id="app">Chargement…</main>
+<footer><div class="atouts"><span><svg class="ic"><use href="#i-truck"/></svg>Livraison au Maroc</span><span><svg class="ic"><use href="#i-cash"/></svg>Paiement à la livraison</span><span><svg class="ic"><use href="#i-card"/></svg>Virement bancaire</span></div><div class="social" id="social"></div><br>Livraison partout au Maroc<br><br><button class="j" onclick="connexion()">Espace gérant</button></footer>
+<div id="msg" role="status"></div>
+<a id="wa" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/whatsapp.svg" alt="WhatsApp"></a>
+<dialog id="dlg"><form method="dialog"><h2>Est-ce que vous confirmez la demande ?</h2><button value="oui">Oui, je confirme</button> <button value="non" class="c">Non</button></form></dialog>
+<script>
+let D={produits:[],livraison:0}, panierIds=[], mdp='', A, filtre='Tout';
+const $=id=>document.getElementById(id);
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function msg(t){$('msg').textContent=t;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',5000)}
+function run(fn,ok,ko,...args){google.script.run.withSuccessHandler(ok).withFailureHandler(x=>{msg(x.message);ko&&ko()})[fn](...args)}
+function page(h,accueil){$('app').innerHTML=h;$('hero').style.display=accueil?'block':'none';scrollTo(0,0)}
+function charger(){run('catalogue',d=>{D=d;$('nomb').textContent=d.boutique;decor(d);boutique()})}
+
+let q='';
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+const simple=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const CATS=[['👕','Vêtements Homme'],['👗','Vêtements Femme'],['👟','Chaussures'],['🧥','Vestes & Manteaux'],['👜','Accessoires'],['👖','Jeans & Pantalons'],['👔','Chemises'],['🧢','Autres articles']];
+const categorie=p=>p.categorie==='Vestes'?'Vestes & Manteaux':(CATS.find(c=>c[1]===p.categorie)||CATS[7])[1];
+function ouvrir(i){q='';filtre=i<0?'Tout':CATS[i][1];boutique()}
+function accueil(){q='';filtre='Tout';boutique()}
+function boutique(){
+  const tout=filtre==='Tout';
+  const vus=D.produits.filter(p=>tout||categorie(p)===filtre);
+  page(`<div class="recherche">${ic('search')}<input id="q" type="search" placeholder="Rechercher un article…" aria-label="Rechercher" value="${e(q)}"><button id="x" aria-label="Effacer">✕</button></div>
+  `+(tout?'<div id="cats">'+CATS.map(([g,n],i)=>`<button class="cat" onclick="ouvrir(${i})"><span class="picto" aria-hidden="true"><i>${g}</i></span><strong>${e(n)}</strong><small>Découvrir →</small></button>`).join('')+'</div>':`<button onclick="ouvrir(-1)">← Toutes les catégories</button><h2>${e(filtre)}</h2>`)+`<div class="grille">`+
+  vus.map(p=>`<article class="carte" onclick="detail(${p.id})" data-q="${e(simple([p.nom,p.categorie,categorie(p),p.taille].join(' ')))}"><div class="photo" style="${p.photo?`background-image:url('${e(encodeURI(p.photo))}')`:''}">${p.photo?'':'Photo bientôt'}</div><h2>${e(p.nom)}</h2><button class="c" onclick="event.stopPropagation();detail(${p.id})">Voir détails</button><div>Taille ${e(p.taille)}</div><div class="prix">${p.prix} DH</div><button onclick="event.stopPropagation();acheter(${p.id})">${ic('cart')}Acheter</button></article>`).join('')+'</div><p id="vide" role="status">Aucun article ne correspond à votre recherche.</p>',tout);
+  const chercher=()=>{
+    q=$('q').value;const mots=simple(q).split(/\s+/);let n=0;
+    document.querySelectorAll('.carte').forEach(c=>{const ok=mots.every(m=>c.dataset.q.includes(m));c.hidden=!ok;if(ok)n++});
+    $('vide').hidden=n>0;$('vide').textContent=q?'Aucun article ne correspond à votre recherche.':'Aucun article dans cette catégorie pour le moment.';if($('cats'))$('cats').hidden=!!q;$('x').hidden=!q;
+  };
+  $('q').oninput=chercher;$('x').onclick=()=>{$('q').value='';chercher();$('q').focus()};
+  chercher();
+}
+function detail(id){
+  const p=D.produits.find(x=>x.id===id);if(!p)return;
+  const photos=[p.photo,...String(p.photos||'').split(' ')].filter(Boolean);
+  page(`<button class="c" onclick="boutique()">← Retour</button><div class="fiche"><div>${photos.length?`<img id="grand" src="${e(photos[0])}" alt="${e(p.nom)}"><div class="mini">${photos.map((u,i)=>`<button class="c" aria-label="Photo ${i+1}"><img src="${e(u)}" alt=""></button>`).join('')}</div>`:'<div class="photo">Photo bientôt</div>'}</div>
+  <div class="boite"><h2>${e(p.nom)}</h2><div class="prix">${p.prix} DH</div><p><b>État :</b> ${e(p.etat||'Non précisé')}</p><p><b>Taille :</b> ${e(p.taille)}</p><p><b>Catégorie :</b> ${e(categorie(p))}</p><p class="desc">${e(p.description||'Pièce vintage unique.')}</p><button class="j" onclick="acheter(${p.id})">${ic('cart')}Acheter</button> <a href="${e($('wa').href+'?text='+encodeURIComponent('Bonjour, une question sur : '+p.nom))}" target="_blank" rel="noopener">Poser une question sur WhatsApp</a></div></div>`);
+  document.querySelectorAll('.mini button').forEach((b,i)=>b.onclick=()=>$('grand').src=photos[i]);
+}
+function acheter(id){if(!panierIds.includes(id))panierIds.push(id);maj();panier()}
+function retirer(id){panierIds=panierIds.filter(x=>x!==id);maj();panier()}
+function maj(){$('nb').textContent=panierIds.length}
+
+function panier(){
+  const l=D.produits.filter(p=>panierIds.includes(p.id));
+  if(!l.length)return page('<h2>Votre panier est vide</h2><button onclick="boutique()">Voir les articles</button>');
+  const total=l.reduce((s,p)=>s+Number(p.prix),D.livraison);
+  page('<h2>Votre panier</h2><div class="boite">'+l.map(p=>`<div class="ligne"><span>${e(p.nom)} — ${p.prix} DH</span><button class="c" onclick="retirer(${p.id})">Retirer</button></div>`).join('')+
+  `<p>Livraison : ${D.livraison} DH</p><div class="prix">Total : ${total} DH</div></div>
+  <form class="boite" id="f"><h2><svg class="ic"><use href="#i-user"/></svg>Vos coordonnées</h2>
+  <input name="prenom" placeholder="Prénom" required><input name="nom" placeholder="Nom" required>
+  <input name="tel" type="tel" placeholder="Téléphone" required><input name="email" type="email" placeholder="Email" required>
+  <input name="adresse" placeholder="Adresse" required><input name="ville" placeholder="Ville" required>
+  <h2><svg class="ic"><use href="#i-card"/></svg>Paiement</h2>
+  <p><label><input type="radio" name="paiement" value="livraison" checked><svg class="ic"><use href="#i-cash"/></svg>Paiement à la livraison</label></p>
+  <p><label><input type="radio" name="paiement" value="virement"><svg class="ic"><use href="#i-card"/></svg>Paiement par virement bancaire</label></p>
+  <div id="vir" hidden><div class="rib" id="rib">Chargement du RIB…</div>
+  <label>Reçu du virement (photo ou PDF, 5 Mo maximum)<input type="file" id="recu" accept="image/jpeg,image/png,image/webp,application/pdf"></label></div>
+  <button class="j" id="ok">Confirmer la commande</button></form>`);
+  if(U)['prenom','nom','tel','email','adresse','ville'].forEach(k=>$('f').elements[k].value=U[k]);
+  else $('f').insertAdjacentHTML('afterbegin','<p><button type="button" class="c" onclick="compte()">Se connecter ou créer un compte</button></p>');
+  $('f').onchange=ev=>{
+    if(ev.target.name!=='paiement')return;
+    const v=ev.target.value==='virement';$('vir').hidden=!v;$('recu').required=v;
+    if(v)run('infosVirement',r=>$('rib').innerHTML=`Virez ${total} DH sur ce RIB :<h2>${e(r.rib)}</h2>${e(r.titulaire)}`);
+  };
+  $('f').onsubmit=async ev=>{
+    ev.preventDefault();
+    if(!await confirmer())return;
+    const d=Object.fromEntries([...new FormData(ev.target)]);d.panier=panierIds;d.jeton=U&&U.jeton;
+    $('ok').disabled=true;$('ok').textContent='Envoi…';
+    const reset=()=>{$('ok').disabled=false;$('ok').textContent='Confirmer la commande'};
+    if(d.paiement==='virement')d.fichier=await lire($('recu').files[0]);
+    run('commander',r=>{panierIds=[];maj();page(`<div class="boite"><h2>Merci, commande enregistrée</h2><p>Numéro ${r.num}, total ${r.total} DH.</p><p>${d.paiement==='virement'?'Nous vérifions votre virement puis vous recevrez un email de confirmation.':'Vous paierez à la réception.'}</p><button onclick="charger()">Retour à la boutique</button></div>`)},reset,d);
+  };
+}
+function lire(f){return new Promise(ok=>{const r=new FileReader();r.onload=()=>ok({name:f.name,data:r.result});r.readAsDataURL(f)})}
+
+function connexion(){
+  if(mdp)return run('admin',tableau,null,mdp);
+  page('<form class="boite" id="c"><h2>Espace gérant</h2><input type="password" id="m" placeholder="Mot de passe" required><button>Se connecter</button></form>');
+  $('c').onsubmit=ev=>{ev.preventDefault();const m=$('m').value;run('admin',a=>{mdp=m;tableau(a)},null,m)};
+}
+function tableau(a){
+  A=a;
+  page('<h2>Commandes</h2>'+(a.commandes.map((c,i)=>`<div class="boite"><b>${e(c.id)}</b> — ${e(c.statut)}<p>${e(c.date)}<br>${e(c.prenom)} ${e(c.nom)}, ${e(c.tel)}, ${e(c.email)}<br>${e(c.adresse)}, ${e(c.ville)}<br>${e(c.articles)}<br><b>${e(c.total)} DH</b> (${e(c.paiement)})</p>${c.preuve?`<p><a href="${e(c.preuve)}" target="_blank">Voir le reçu</a></p>`:''}${['Confirmée','Expédiée','Livrée','Annulée'].map(s=>`<button class="c" onclick="statut(${i},'${s}')">${s}</button> `).join('')}</div>`).join('')||'<p>Aucune commande.</p>')+
+  '<h2>Articles</h2><div class="boite"><button class="j" onclick="editer(-1)">Ajouter un article</button>'+a.produits.map((p,i)=>`<div class="ligne"><span>${e(p.nom)} — ${p.prix} DH — stock ${p.stock}</span><button class="c" onclick="editer(${i})">Modifier</button></div>`).join('')+'</div>');
+}
+function statut(i,s){run('changerStatut',tableau,null,mdp,A.commandes[i].id,s)}
+function editer(i){
+  const p=A.produits[i]||{nom:'',categorie:'',taille:'',prix:'',stock:1};
+  const champ=(n,t,type='text')=>`<label>${t}<input name="${n}" type="${type}" value="${e(p[n])}" min="0" required></label>`;
+  page(`<form class="boite" id="p"><h2>${p.id?'Modifier':'Ajouter'} un article</h2>${champ('nom','Nom')}<label>Catégorie<select name="categorie">${CATS.map(c=>`<option ${p.id&&categorie(p)===c[1]?'selected':''}>${e(c[1])}</option>`).join('')}</select></label>${champ('taille','Taille')}${champ('prix','Prix en DH','number')}${champ('stock','Stock (0 pour masquer)','number')}<label>Photo<input type="file" id="ph" accept="image/jpeg,image/png,image/webp"></label><label>État<select name="etat">${['Neuf avec étiquette','Comme neuf','Très bon état','Bon état','Petits défauts'].map(x=>`<option ${p.etat===x?'selected':''}>${x}</option>`).join('')}</select></label><label>Description (matière, mesures, défauts)<textarea name="description" rows="4" maxlength="300">${e(p.description||'')}</textarea></label><label>Autres photos (4 maximum)<input type="file" id="plus" multiple accept="image/jpeg,image/png,image/webp"></label><button id="s">Enregistrer</button> <button type="button" class="c" onclick="tableau(A)">Annuler</button></form>`);
+  $('p').onsubmit=async ev=>{
+    ev.preventDefault();$('s').disabled=true;
+    const d=Object.fromEntries(new FormData(ev.target));d.id=p.id;
+    if($('ph').files[0])d.fichier=await lire($('ph').files[0]);
+    if($('plus').files.length)d.fichiers=await Promise.all([...$('plus').files].slice(0,4).map(lire));
+    run('enregistrerProduit',a=>{msg('Article enregistré');tableau(a);run('catalogue',c=>D=c)},()=>$('s').disabled=false,mdp,d);
+  };
+}
+let U=null;
+function garder(u){U=u;try{u?localStorage.setItem('jeton',u.jeton):localStorage.removeItem('jeton')}catch(x){}}
+const champs=u=>[['prenom','Prénom'],['nom','Nom'],['tel','Téléphone'],['adresse','Adresse'],['ville','Ville']].map(([n,t])=>`<input name="${n}" placeholder="${t}" value="${e(u[n])}" required>`).join('');
+function chemin(c){
+  const etapes=['Reçue','Confirmée','Expédiée','Livrée'];
+  const n=Math.max(0,etapes.indexOf(c.statut));
+  return `<div class="boite"><b>${e(c.id)}</b><p>${e(c.articles)}, ${e(c.total)} DH</p>`+(c.statut==='Annulée'?'<p><b>Commande annulée</b></p>':'<ol class="chemin">'+etapes.map((t,i)=>`<li class="${i<=n?'fait':''}${i===n?' ici':''}">${t}</li>`).join('')+'</ol>')+'</div>';
+}
+function compte(){
+  if(U)return run('monCompte',r=>{U=r.profil;page(`<h2>Bonjour ${e(U.prenom)}</h2><p>Vos coordonnées seront remplies automatiquement à la commande.</p><button class="c" onclick="sortir()">Se déconnecter</button><h2>Mes colis</h2>`+(r.commandes.map(chemin).join('')||'<p>Aucune commande pour le moment.</p>'))},()=>{garder(null);compte()},U.jeton);
+  page(`<form class="boite" id="co"><h2>Se connecter</h2><input name="email" type="email" placeholder="Email" required><input name="mdp" type="password" placeholder="Mot de passe" required><button>Se connecter</button></form>
+  <form class="boite" id="in"><h2>Créer un compte</h2>${champs({})}<input name="email" type="email" placeholder="Email" required><input name="mdp" type="password" minlength="8" placeholder="Mot de passe (8 caractères minimum)" required><button class="j">Créer mon compte</button></form>`);
+  const entrer=u=>{garder(u);msg('Vous êtes connecté');panierIds.length?panier():compte()};
+  $('co').onsubmit=ev=>{ev.preventDefault();const d=new FormData(ev.target);run('seConnecter',entrer,null,d.get('email'),d.get('mdp'))};
+  $('in').onsubmit=ev=>{ev.preventDefault();run('inscrire',entrer,null,Object.fromEntries(new FormData(ev.target)))};
+}
+function sortir(){run('deconnecter',()=>{},null,U.jeton);garder(null);compte()}
+function suivi(){
+  page('<form class="boite" id="s"><h2>Suivre mon colis</h2><input name="num" placeholder="Numéro de commande (CMD…)" required><input name="tel" placeholder="Téléphone utilisé" required><button>Voir le chemin</button></form><div id="res"></div>');
+  $('s').onsubmit=ev=>{ev.preventDefault();const d=new FormData(ev.target);run('suivre',c=>$('res').innerHTML=chemin(c),null,d.get('num'),d.get('tel'))};
+}
+function confirmer(){return new Promise(ok=>{const g=$('dlg');g.returnValue='';g.onclose=()=>ok(g.returnValue==='oui');g.showModal()})}
+function decor(d){
+  $('social').innerHTML=Object.entries(d.reseaux).filter(([n,u])=>/^https:\/\//.test(u)).map(([n,u])=>`<a href="${e(u)}" target="_blank" rel="noopener" aria-label="${n}"><img src="https://cdn.jsdelivr.net/npm/simple-icons@13.0.0/icons/${n}.svg" alt="${n}"></a>`).join('');
+  $('wa').href='https://wa.me/'+encodeURIComponent(d.whatsapp);
+  if(d.video&&!$('hero').querySelector('video')){const v=document.createElement('video');v.src=d.video;v.muted=v.autoplay=v.loop=v.playsInline=true;$('hero').prepend(v)}
+}
+try{const j=localStorage.getItem('jeton');if(j)run('monCompte',r=>U=r.profil,()=>garder(null),j)}catch(x){}
+charger();
+</script>
+</body>
+</html>

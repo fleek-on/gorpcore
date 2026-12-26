@@ -1,0 +1,205 @@
+// ===== À MODIFIER =====
+const CONFIG = {
+  BOUTIQUE: 'Friperie Rétro',
+  EMAIL_ADMIN: 'votre.adresse@gmail.com',
+  MOT_DE_PASSE: 'changez-moi',
+  RIB: '000 000 0000000000000000 00',
+  TITULAIRE: 'Votre Nom — Votre Banque',
+  LIVRAISON: 35, // en DH
+  WHATSAPP: '212600000000', // votre numéro, avec 212, sans + ni espaces
+  FAVICON: '', // lien public direct vers favicon.png
+  INSTAGRAM: '', FACEBOOK: '', TIKTOK: '', // liens complets https://
+  VIDEO: '' // lien direct vers une vidéo nature .mp4 (facultatif)
+};
+// ======================
+
+const P = ['id','nom','categorie','taille','prix','photo','stock','etat','description','photos'];
+const C = ['id','date','prenom','nom','tel','email','adresse','ville','articles','total','paiement','statut','preuve','panier'];
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('html').setTitle(CONFIG.BOUTIQUE)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// Exécutez cette fonction une seule fois
+function installer() { base_(); dossier_(); MailApp.getRemainingDailyQuota(); }
+
+function base_() {
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('BASE');
+  if (id) return maj_(SpreadsheetApp.openById(id));
+  const ss = SpreadsheetApp.create(CONFIG.BOUTIQUE + ' - base');
+  ss.getSheets()[0].setName('Produits').appendRow(P);
+  ss.insertSheet('Commandes').appendRow(C);
+  ss.getSheetByName('Produits').appendRow([1,'Veste en jean années 90','Vestes','M',250,'',1]);
+  props.setProperty('BASE', ss.getId());
+  return maj_(ss);
+}
+function maj_(ss) {
+  const pr = ss.getSheetByName('Produits');
+  if (pr.getRange(1, 8).getValue() !== 'etat') pr.getRange(1, 8, 1, 3).setValues([['etat','description','photos']]);
+  if (!ss.getSheetByName('Clients')) {
+    ss.insertSheet('Clients').appendRow(['email','sel','hash','jeton','prenom','nom','tel','adresse','ville']);
+    ss.getSheetByName('Commandes').getRange(1, 15).setValue('compte');
+  }
+  return ss;
+}
+function dossier_() {
+  const n = CONFIG.BOUTIQUE + ' - fichiers';
+  const it = DriveApp.getFoldersByName(n);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(n);
+}
+function lire_(feuille) {
+  const v = base_().getSheetByName(feuille).getDataRange().getValues();
+  const t = v.shift();
+  return v.map((r, i) => {
+    const o = { ligne: i + 2 };
+    t.forEach((k, j) => o[k] = r[j] instanceof Date ? r[j].toLocaleString('fr-FR') : r[j]);
+    return o;
+  });
+}
+// Empêche qu'un texte client soit lu comme une formule
+function net_(s) {
+  s = String(s || '').trim().slice(0, 300);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function fichier_(f, prefixe) {
+  const m = String(f && f.data).match(/^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,(.+)$/);
+  if (!m || m[2].length > 7000000) throw new Error('Fichier refusé : image ou PDF de 5 Mo maximum.');
+  return Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], prefixe + '-' + net_(f.name));
+}
+
+function catalogue() {
+  return { produits: lire_('Produits').filter(p => p.stock > 0),
+           livraison: CONFIG.LIVRAISON, whatsapp: CONFIG.WHATSAPP, video: CONFIG.VIDEO, reseaux: { instagram: CONFIG.INSTAGRAM, facebook: CONFIG.FACEBOOK, tiktok: CONFIG.TIKTOK }, boutique: CONFIG.BOUTIQUE };
+}
+function infosVirement() { return { rib: CONFIG.RIB, titulaire: CONFIG.TITULAIRE }; }
+
+function commander(d) {
+  if (!d.prenom || !d.nom || !d.tel || !d.adresse || !d.ville || !/^\S+@\S+\.\S+$/.test(d.email))
+    throw new Error('Remplissez tous les champs avec un email valide.');
+  if (d.paiement !== 'virement' && d.paiement !== 'livraison') throw new Error('Choisissez un paiement.');
+  const preuve = d.paiement === 'virement' ? fichier_(d.fichier, 'virement') : null;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const produits = lire_('Produits');
+    const ids = [...new Set(d.panier.map(Number))];
+    if (!ids.length) throw new Error('Votre panier est vide.');
+    const choisis = ids.map(id => {
+      const p = produits.find(x => x.id === id);
+      if (!p || p.stock < 1) throw new Error('Un article vient d’être vendu. Rechargez la page.');
+      return p;
+    });
+    const total = choisis.reduce((s, p) => s + Number(p.prix), CONFIG.LIVRAISON);
+    const client = parJeton_(d.jeton);
+    const num = 'CMD' + Date.now();
+    const liste = choisis.map(p => p.nom + ' (' + p.taille + ')').join(', ');
+    const lien = preuve ? dossier_().createFile(preuve).getUrl() : '';
+    base_().getSheetByName('Commandes').appendRow([num, new Date(), net_(d.prenom), net_(d.nom),
+      "'" + String(d.tel).slice(0, 20), net_(d.email), net_(d.adresse), net_(d.ville), net_(liste), total,
+      d.paiement, preuve ? 'Virement à vérifier' : 'Nouvelle', lien, ids.join(','), client ? client.email : '']);
+    if (client) base_().getSheetByName('Clients').getRange(client.ligne, 5, 1, 5)
+      .setValues([[net_(d.prenom), net_(d.nom), "'" + String(d.tel).slice(0, 20), net_(d.adresse), net_(d.ville)]]);
+    const f = base_().getSheetByName('Produits');
+    choisis.forEach(p => f.getRange(p.ligne, 7).setValue(p.stock - 1));
+    const msg = { to: CONFIG.EMAIL_ADMIN, subject: 'Nouvelle commande ' + num,
+      body: [d.prenom + ' ' + d.nom, d.tel, d.email, d.adresse + ', ' + d.ville,
+             liste, 'Total : ' + total + ' DH', 'Paiement : ' + d.paiement].join('\n') };
+    if (preuve) msg.attachments = [preuve];
+    MailApp.sendEmail(msg);
+    return { num: num, total: total };
+  } finally { lock.releaseLock(); }
+}
+
+// ----- Comptes clients et suivi -----
+function hash_(mdp, sel) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sel + mdp, Utilities.Charset.UTF_8));
+}
+function parJeton_(j) { return j ? lire_('Clients').find(c => c.jeton === j) : null; }
+function profil_(c, jeton) {
+  return { jeton: jeton, email: c.email, prenom: c.prenom, nom: c.nom, tel: String(c.tel), adresse: c.adresse, ville: c.ville };
+}
+function inscrire(d) {
+  const email = net_(d.email).toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email) || String(d.mdp).length < 8) throw new Error('Email valide et mot de passe de 8 caractères minimum.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    base_();
+    if (lire_('Clients').some(c => c.email === email)) throw new Error('Ce compte existe déjà. Connectez-vous.');
+    const sel = Utilities.getUuid(), jeton = Utilities.getUuid();
+    const c = { email: email, prenom: net_(d.prenom), nom: net_(d.nom), tel: String(d.tel).slice(0, 20), adresse: net_(d.adresse), ville: net_(d.ville) };
+    base_().getSheetByName('Clients').appendRow([email, sel, hash_(d.mdp, sel), jeton, c.prenom, c.nom, "'" + c.tel, c.adresse, c.ville]);
+    return profil_(c, jeton);
+  } finally { lock.releaseLock(); }
+}
+function seConnecter(email, mdp) {
+  base_();
+  const c = lire_('Clients').find(x => x.email === String(email).trim().toLowerCase());
+  if (!c || c.hash !== hash_(mdp, c.sel)) { Utilities.sleep(1500); throw new Error('Email ou mot de passe incorrect.'); }
+  const jeton = Utilities.getUuid();
+  base_().getSheetByName('Clients').getRange(c.ligne, 4).setValue(jeton);
+  return profil_(c, jeton);
+}
+function deconnecter(jeton) {
+  const c = parJeton_(jeton);
+  if (c) base_().getSheetByName('Clients').getRange(c.ligne, 4).setValue('');
+}
+function public_(c) { return { id: c.id, date: c.date, articles: c.articles, total: c.total, statut: c.statut }; }
+function monCompte(jeton) {
+  base_();
+  const c = parJeton_(jeton);
+  if (!c) throw new Error('Session expirée, reconnectez-vous.');
+  return { profil: profil_(c, jeton), commandes: lire_('Commandes').filter(o => o.compte === c.email).reverse().map(public_) };
+}
+function suivre(num, tel) {
+  const c = lire_('Commandes').find(o => o.id === String(num).trim() && String(o.tel) === String(tel).trim());
+  if (!c) { Utilities.sleep(1500); throw new Error('Commande introuvable. Vérifiez le numéro et le téléphone.'); }
+  return public_(c);
+}
+
+// ----- Administration -----
+function verifier_(mdp) {
+  if (mdp !== CONFIG.MOT_DE_PASSE) { Utilities.sleep(1500); throw new Error('Mot de passe incorrect.'); }
+}
+function admin(mdp) {
+  verifier_(mdp);
+  return { produits: lire_('Produits'), commandes: lire_('Commandes').reverse() };
+}
+function enregistrerProduit(mdp, p) {
+  verifier_(mdp);
+  const f = base_().getSheetByName('Produits');
+  const liste = lire_('Produits');
+  const ancien = liste.find(x => x.id === Number(p.id));
+  const photo = p.fichier ? image_(p.fichier) : (ancien ? ancien.photo : '');
+  const photos = p.fichiers ? p.fichiers.slice(0, 4).map(image_).join(' ') : (ancien ? ancien.photos : '');
+  const description = net_(p.description);
+  const id = ancien ? ancien.id : Date.now();
+  const ligne = [id, net_(p.nom), net_(p.categorie), net_(p.taille), Number(p.prix), photo, Number(p.stock), net_(p.etat), description, photos];
+  if (ancien) f.getRange(ancien.ligne, 1, 1, P.length).setValues([ligne]);
+  else f.appendRow(ligne);
+  return admin(mdp);
+}
+function image_(f) {
+  const img = dossier_().createFile(fichier_(f, 'photo'));
+  img.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/thumbnail?id=' + img.getId() + '&sz=w800';
+}
+function changerStatut(mdp, num, statut) {
+  verifier_(mdp);
+  const c = lire_('Commandes').find(x => x.id === num);
+  if (!c || c.statut === 'Annulée') return admin(mdp);
+  base_().getSheetByName('Commandes').getRange(c.ligne, 12).setValue(statut);
+  if (statut === 'Annulée') { // remet les articles en vente
+    const f = base_().getSheetByName('Produits');
+    const produits = lire_('Produits');
+    String(c.panier).split(',').forEach(id => {
+      const p = produits.find(x => x.id === Number(id));
+      if (p) f.getRange(p.ligne, 7).setValue(p.stock + 1);
+    });
+  }
+  MailApp.sendEmail(c.email, CONFIG.BOUTIQUE + ' : commande ' + num,
+    'Bonjour ' + c.prenom + ',\nVotre commande est maintenant : ' + statut + '.\nMerci !');
+  return admin(mdp);
+}
